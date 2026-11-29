@@ -105,8 +105,9 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const all=A.flatMap(a=>a.qs.map(q=>typeof q==="string"?{t:q}:q));
 const ready=all.filter(q=>q.id);
-$("#featured").innerHTML=ready.map(q=>`<a class="featured" href="#t-${q.id}">${esc(q.t)}</a>`).join("");
-$("#count").textContent=`${ready.length} of ${all.length} topics are ready. More are being added.`;
+const START=["eat","oilwater","oxygen","osmosis","enzyme","membranes"];
+$("#featured").innerHTML=`<h2>Start here</h2>`+ready.filter(q=>START.includes(q.id)).sort((a,b)=>START.indexOf(a.id)-START.indexOf(b.id)).map(q=>`<a class="featured" href="#t-${q.id}">${esc(q.t)}</a>`).join("");
+$("#count").textContent=ready.length===all.length?`All ${all.length} topics, in ten areas. Open an area to see its topics.`:`${ready.length} of ${all.length} topics are ready. More are being added.`;
 function drawAreas(f){
   f=(f||"").toLowerCase().trim();
   $("#areas").innerHTML=A.map(a=>{
