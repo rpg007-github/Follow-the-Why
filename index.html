@@ -51,12 +51,18 @@ details.ans>summary{cursor:pointer;display:inline-block;min-height:44px;padding:
 details.ans>summary::-webkit-details-marker{display:none}
 details.ans[open]>summary{background:var(--tealbg)}
 details.ans .body{margin-top:12px;padding:12px 14px;background:var(--tealbg);border-radius:10px}
-details.drill{margin:0 0 10px}
-details.drill>summary{cursor:pointer;display:inline-block;min-height:44px;padding:9px 16px;border-radius:10px;border:2px dashed var(--amber);color:var(--amber);font-weight:700;list-style:none}
-details.drill>summary::-webkit-details-marker{display:none}
-details.drill[open]>summary{background:var(--amberbg)}
-.steps{margin:10px 0 0;padding:12px 14px 12px 36px;background:var(--amberbg);border-radius:10px}
-.steps li{margin:6px 0}
+.drill{margin:0 0 12px}
+.drillstart{min-height:44px;padding:9px 16px;border-radius:10px;border:2px dashed var(--amber);background:transparent;color:var(--amber);font:inherit;font-weight:700;cursor:pointer}
+.drillstart:disabled{background:var(--amberbg);cursor:default}
+.trail .step{margin-top:12px;padding:12px 14px;background:var(--amberbg);border-radius:10px;border-left:4px solid var(--amber)}
+.stepq{margin:0 0 8px;font-weight:600}
+.stepn{display:inline-block;font-size:13px;font-weight:700;color:var(--amber);margin-right:6px}
+.trail textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);resize:vertical}
+.check{margin-top:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--amber);background:var(--amber);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+.check:disabled{opacity:.45;cursor:not-allowed}
+.stepa{margin-top:10px;padding:10px 12px;background:var(--panel);border-radius:8px}
+.stepdone{margin:10px 0 0;font-weight:700;color:var(--teal)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .passage{background:var(--amberbg);border-left:5px solid var(--amber);border-radius:0 12px 12px 0;padding:14px 16px;margin:16px 0}
 .passage b{color:var(--amber)}
 .choices{list-style:none;padding:0;margin:8px 0 12px}
@@ -100,11 +106,19 @@ footer p{max-width:760px;margin:.4em auto}
     <li><b>Stop when you hit something you know for sure.</b> Then climb back up to the original question.</li>
   </ol>
   <h2>Watch it work</h2>
-  <div class="ask"><p class="qq">Can oxygen cross a cell membrane on its own?</p>
-  <p>I don't know. So what does it take to cross a membrane on its own? It has to be small and not charged or strongly polar, because the middle of a membrane is oily.</p>
-  <p>Is oxygen small? Yes, it's two atoms. Is it charged? No. Is it partly charged? What makes a molecule partly charged? One atom pulling on shared electrons harder than another, which is electronegativity.</p>
-  <p>O2 is two identical oxygen atoms, so neither pulls harder. No partial charges. Climb back up: small, uncharged, not polar. So yes, oxygen crosses on its own.</p></div>
-  <p>Every question in every topic has a <b>Don't know? Drill down</b> button that walks you through the smaller questions. Try the steps before you open my answer.</p>
+  <div class="ask"><p class="qq">Is oxygen membrane permeable?</p>
+  <p>I don't have it memorized. So what question do I need to ask myself?</p>
+  <ol class="drillsteps">
+  <li><b>What does it take to cross a membrane on its own?</b> Small and hydrophobic, because the middle of a membrane is oily.</li>
+  <li><b>Is oxygen small? What does small mean here?</b> A few atoms, like water or carbon dioxide. O2 is two atoms. Yes.</li>
+  <li><b>Is oxygen hydrophobic? What does hydrophobic mean?</b> Not charged, and not strongly partly positive or negative.</li>
+  <li><b>Is oxygen charged?</b> No.</li>
+  <li><b>Could it be partly positive or negative? What makes something partly charged?</b> Electronegativity: one atom pulling the shared electrons harder than the other.</li>
+  <li><b>O2 is two oxygen atoms. Does either one pull harder?</b> No. They're identical, so there are no partial charges.</li>
+  <li><b>Now climb back up.</b> Small, uncharged, no partial charges. So yes, oxygen crosses on its own.</li>
+  </ol>
+  <p>Keep drilling down until you reach something you know. Unless, of course, you have it memorized. Right?</p></div>
+  <p>Every question in every topic has a <b>Don't know? Drill down</b> button. It gives you one smaller question at a time. Type your best answer, check it, and the next question builds on it, until you can answer the original question yourself.</p>
   <p class="backline"><a href="#home">Back to all topics</a></p>
 </section>
 
@@ -156,7 +170,7 @@ function render(L){
   for(const b of L.blocks){
     if(b.h){li++;h+=`<section class="level" id="lv-${slug(b.h)}" tabindex="-1"><p class="step">Level ${li} of ${levels.length}</p><h2>${esc(b.h)}</h2></section>`}
     else if(b.p)h+=`<p class="talk">${b.p}</p>`;
-    else if(b.q){n++;h+=`<div class="ask"><p class="qq">${b.q}</p><p class="think">Think about it first. Then open my answer.</p>${b.d&&b.d.length?`<details class="drill"><summary>Don't know? Drill down</summary><ol class="steps">${b.d.map(x=>`<li>${x}</li>`).join("")}</ol></details>`:""}<details class="ans"><summary>Open my answer</summary><div class="body">${b.a}</div></details></div>`}
+    else if(b.q){n++;h+=`<div class="ask"><p class="qq">${b.q}</p><p class="think">Think about it first. Then open my answer.</p>${b.d&&b.d.length&&typeof b.d[0]==="object"?`<div class="drill" data-q="${n}"><button type="button" class="drillstart">Don't know? Drill down</button><div class="trail" aria-live="polite"></div></div>`:""}<details class="ans"><summary>Open my answer</summary><div class="body">${b.a}</div></details></div>`}
     else if(b.mcat){
       h+=`<div class="passage"><b>Passage.</b> ${b.mcat.passage}</div>`;
       b.mcat.qs.forEach((m,i)=>{h+=`<div class="ask"><p class="qq">${i+1}. ${m.q}</p>${m.choices.length?`<ul class="choices">${m.choices.map(c=>`<li>${c}</li>`).join("")}</ul>`:""}<p class="think">Pick your answer and say why before you open mine.</p><details class="ans"><summary>Open my answer</summary><div class="body">${m.a}</div></details></div>`});
@@ -164,6 +178,26 @@ function render(L){
   }
   h+=`<p class="backline"><a href="#home">Back to all topics</a></p>`;
   $("#lesson").innerHTML=h;
+  const qblocks=L.blocks.filter(b=>b.q);
+  $("#lesson").querySelectorAll(".drill").forEach(box=>{
+    const steps=qblocks[+box.dataset.q-1].d,trail=box.querySelector(".trail"),start=box.querySelector(".drillstart");
+    const showStep=i=>{
+      const st=steps[i],wrap=document.createElement("div");wrap.className="step";
+      const id=`dq${box.dataset.q}_${i}`;
+      wrap.innerHTML=`<p class="stepq"><span class="stepn">Step ${i+1}</span> ${st.q}</p><label class="sr" for="${id}">Your answer to step ${i+1}</label><textarea id="${id}" rows="2" placeholder="Type your best answer, even a guess"></textarea><button type="button" class="check" disabled>Check my answer</button>`;
+      trail.appendChild(wrap);
+      const ta=wrap.querySelector("textarea"),btn=wrap.querySelector(".check");
+      ta.addEventListener("input",()=>btn.disabled=ta.value.trim().length<2);
+      btn.addEventListener("click",()=>{
+        btn.remove();ta.readOnly=true;
+        const r=document.createElement("div");r.className="stepa";r.innerHTML=`<b>My answer:</b> ${st.a}`;wrap.appendChild(r);
+        if(i+1<steps.length){const nx=document.createElement("button");nx.type="button";nx.className="check";nx.textContent="Next step";wrap.appendChild(nx);nx.addEventListener("click",()=>{nx.remove();showStep(i+1)});nx.focus()}
+        else{const done=document.createElement("p");done.className="stepdone";done.textContent="You worked your way down and back up. Now try the original question again before you open my answer.";wrap.appendChild(done);done.setAttribute("tabindex","-1");done.focus()}
+      });
+      ta.focus();
+    };
+    start.addEventListener("click",()=>{start.disabled=true;start.textContent="Drilling down";showStep(0)});
+  });
   $("#lesson").querySelectorAll("[data-jump]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const el=document.getElementById("lv-"+a.dataset.jump);el.scrollIntoView();el.focus({preventScroll:true})}));
   $("#lesson h1").setAttribute("tabindex","-1");$("#lesson h1").focus({preventScroll:true});
 }
