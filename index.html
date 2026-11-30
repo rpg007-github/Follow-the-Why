@@ -51,10 +51,17 @@ details.ans>summary{cursor:pointer;display:inline-block;min-height:44px;padding:
 details.ans>summary::-webkit-details-marker{display:none}
 details.ans[open]>summary{background:var(--tealbg)}
 details.ans .body{margin-top:12px;padding:12px 14px;background:var(--tealbg);border-radius:10px}
+details.drill{margin:0 0 10px}
+details.drill>summary{cursor:pointer;display:inline-block;min-height:44px;padding:9px 16px;border-radius:10px;border:2px dashed var(--amber);color:var(--amber);font-weight:700;list-style:none}
+details.drill>summary::-webkit-details-marker{display:none}
+details.drill[open]>summary{background:var(--amberbg)}
+.steps{margin:10px 0 0;padding:12px 14px 12px 36px;background:var(--amberbg);border-radius:10px}
+.steps li{margin:6px 0}
 .passage{background:var(--amberbg);border-left:5px solid var(--amber);border-radius:0 12px 12px 0;padding:14px 16px;margin:16px 0}
 .passage b{color:var(--amber)}
 .choices{list-style:none;padding:0;margin:8px 0 12px}
 .choices li{padding:6px 0}
+.drillsteps{padding-left:24px}.drillsteps li{margin:10px 0}
 .backline{margin-top:40px}
 .note{font-size:15px;color:var(--soft)}
 footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
@@ -73,12 +80,32 @@ footer p{max-width:760px;margin:.4em auto}
 <section class="view" id="v-home">
   <h1>200 core ideas in biology, taught with questions</h1>
   <p class="lede">Each topic is explained the way I teach it in class. I ask a question, you think about it, then you open my answer. Every topic starts with the fundamentals and climbs to MCAT level.</p>
+  <p class="note">Stuck on a question? <a href="#drill">Learn how to drill down.</a></p>
   <div id="featured"></div>
   <h2>All topics</h2>
   <p class="note" id="count"></p>
   <label for="find" class="note">Search the topics</label>
   <input id="find" class="search" type="search" placeholder="Try oxygen, fat, DNA">
   <div id="areas"></div>
+</section>
+
+<section class="view" id="v-drill" hidden>
+  <h1>Don't know? Drill down.</h1>
+  <p class="lede">When you don't know an answer, don't guess and don't give up. Break the question into smaller questions until you reach something you do know. Then climb back up.</p>
+  <ol class="drillsteps">
+    <li><b>What would it take for this to be true?</b> Name the requirements.</li>
+    <li><b>What does each word in that requirement mean?</b> Put it in plain words.</li>
+    <li><b>Does my thing meet each requirement?</b> Check them one at a time.</li>
+    <li><b>Still can't tell? Drill one level deeper</b> on the word that's stopping you.</li>
+    <li><b>Stop when you hit something you know for sure.</b> Then climb back up to the original question.</li>
+  </ol>
+  <h2>Watch it work</h2>
+  <div class="ask"><p class="qq">Can oxygen cross a cell membrane on its own?</p>
+  <p>I don't know. So what does it take to cross a membrane on its own? It has to be small and not charged or strongly polar, because the middle of a membrane is oily.</p>
+  <p>Is oxygen small? Yes, it's two atoms. Is it charged? No. Is it partly charged? What makes a molecule partly charged? One atom pulling on shared electrons harder than another, which is electronegativity.</p>
+  <p>O2 is two identical oxygen atoms, so neither pulls harder. No partial charges. Climb back up: small, uncharged, not polar. So yes, oxygen crosses on its own.</p></div>
+  <p>Every question in every topic has a <b>Don't know? Drill down</b> button that walks you through the smaller questions. Try the steps before you open my answer.</p>
+  <p class="backline"><a href="#home">Back to all topics</a></p>
 </section>
 
 <section class="view" id="v-lesson" hidden>
@@ -97,7 +124,7 @@ function load(paths,done){
   const tryOne=i=>{if(i>=paths.length)return done(false);const s=document.createElement("script");s.src=paths[i];s.onload=()=>done(true);s.onerror=()=>{s.remove();tryOne(i+1)};document.body.appendChild(s)};
   tryOne(0);
 }
-load(["questions.js","data/questions.js"],init);
+load(["questions.js","data/questions.js"],()=>load(["lessons.js"],init));
 
 function init(){
 const A=window.AREAS||[];
@@ -124,12 +151,12 @@ $("#find").addEventListener("input",e=>drawAreas(e.target.value));
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function render(L){
   const levels=L.blocks.filter(b=>b.h).map(b=>b.h);
-  let n=0,h=`<h1>${esc(L.title)}</h1><nav aria-label="Levels in this topic"><ul class="levels">${levels.map(x=>`<li><a href="#t-${cur}" data-jump="${slug(x)}">${esc(x)}</a></li>`).join("")}</ul></nav>`;
+  let n=0,h=`<h1>${esc(L.title)}</h1><p class="note">Stuck on a question? <a href="#drill">Here\u0027s how to drill down.</a></p><nav aria-label="Levels in this topic"><ul class="levels">${levels.map(x=>`<li><a href="#t-${cur}" data-jump="${slug(x)}">${esc(x)}</a></li>`).join("")}</ul></nav>`;
   let li=0;
   for(const b of L.blocks){
     if(b.h){li++;h+=`<section class="level" id="lv-${slug(b.h)}" tabindex="-1"><p class="step">Level ${li} of ${levels.length}</p><h2>${esc(b.h)}</h2></section>`}
     else if(b.p)h+=`<p class="talk">${b.p}</p>`;
-    else if(b.q){n++;h+=`<div class="ask"><p class="qq">${b.q}</p><p class="think">Think about it first. Then open my answer.</p><details class="ans"><summary>Open my answer</summary><div class="body">${b.a}</div></details></div>`}
+    else if(b.q){n++;h+=`<div class="ask"><p class="qq">${b.q}</p><p class="think">Think about it first. Then open my answer.</p>${b.d&&b.d.length?`<details class="drill"><summary>Don't know? Drill down</summary><ol class="steps">${b.d.map(x=>`<li>${x}</li>`).join("")}</ol></details>`:""}<details class="ans"><summary>Open my answer</summary><div class="body">${b.a}</div></details></div>`}
     else if(b.mcat){
       h+=`<div class="passage"><b>Passage.</b> ${b.mcat.passage}</div>`;
       b.mcat.qs.forEach((m,i)=>{h+=`<div class="ask"><p class="qq">${i+1}. ${m.q}</p>${m.choices.length?`<ul class="choices">${m.choices.map(c=>`<li>${c}</li>`).join("")}</ul>`:""}<p class="think">Pick your answer and say why before you open mine.</p><details class="ans"><summary>Open my answer</summary><div class="body">${m.a}</div></details></div>`});
@@ -145,7 +172,7 @@ function route(){
   const h=(location.hash||"#home").slice(1);
   const id=h.startsWith("t-")?h.slice(2):null;
   const ok=id&&ready.some(q=>q.id===id);
-  $("#v-home").hidden=!!ok;$("#v-lesson").hidden=!ok;
+  const dr=h==="drill";$("#v-drill").hidden=!dr;$("#v-home").hidden=!!ok||dr;$("#v-lesson").hidden=!ok;
   window.scrollTo(0,0);
   if(!ok)return;
   cur=id;
